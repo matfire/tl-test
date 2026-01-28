@@ -30,7 +30,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { type Event, EventStatus, EventType } from "@/lib/events";
-import { EventDialog } from "../event-dialog";
+import { EventDialog } from "@/app/events/components/event-dialog";
 import { columns } from "./columns";
 import { Pagination } from "./pagination";
 import { parseSorting, serializeSorting } from "./parsers";
