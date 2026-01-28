@@ -14,13 +14,7 @@ import {
 } from "@tanstack/react-table";
 import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { useMemo, useState } from "react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { EventDialog } from "@/app/events/components/event-dialog";
 import {
   Table,
   TableBody,
@@ -30,8 +24,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { type Event, EventStatus, EventType } from "@/lib/events";
-import { EventDialog } from "@/app/events/components/event-dialog";
 import { columns } from "./columns";
+import { EventsFilters } from "./events-filters";
 import { Pagination } from "./pagination";
 import { parseSorting, serializeSorting } from "./parsers";
 
@@ -75,7 +69,9 @@ export const EventsTable = ({ data }: EventsTableProps) => {
 
     return filters;
   }, [type, status]);
+
   const sorting = useMemo<SortingState>(() => parseSorting(sort), [sort]);
+
   const pagination = useMemo<PaginationState>(() => {
     const pageIndex = page > 0 ? page - 1 : defaultPageIndex;
     return { pageIndex, pageSize: defaultPageSize };
@@ -125,12 +121,18 @@ export const EventsTable = ({ data }: EventsTableProps) => {
       pagination,
     },
   });
+
   const totalResults = table.getFilteredRowModel().rows.length;
+
   const shownResults = table.getRowModel().rows.length;
+
   const pageIndex = table.getState().pagination.pageIndex + 1;
+
   const totalPages = table.getPageCount();
+
   const selectedType =
     (table.getColumn("type")?.getFilterValue() as string | undefined) ?? "all";
+
   const selectedStatus =
     (table.getColumn("status")?.getFilterValue() as string | undefined) ??
     "all";
@@ -148,66 +150,14 @@ export const EventsTable = ({ data }: EventsTableProps) => {
         handleClose={() => setSelectedEvent(null)}
       />
 
-      {/* Filters Section */}
-      <div className="mb-8 flex flex-wrap items-center gap-4">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-foreground/70">
-            Filter by:
-          </span>
-        </div>
-        <div className="flex-1 flex flex-wrap gap-3">
-          <Select
-            value={selectedType}
-            onValueChange={(value) => {
-              table
-                .getColumn("type")
-                ?.setFilterValue(value === "all" ? undefined : value);
-            }}
-          >
-            <SelectTrigger className="w-45 border-border/50 bg-background/50 backdrop-blur-sm hover:bg-muted/20 transition-colors">
-              <SelectValue placeholder="All types" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All types</SelectItem>
-              {eventTypeOptions.map((eventType) => (
-                <SelectItem
-                  key={eventType}
-                  value={eventType}
-                  className="capitalize"
-                >
-                  {eventType}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
-            value={selectedStatus}
-            onValueChange={(value) => {
-              table
-                .getColumn("status")
-                ?.setFilterValue(value === "all" ? undefined : value);
-            }}
-          >
-            <SelectTrigger className="w-45 border-border/50 bg-background/50 backdrop-blur-sm hover:bg-muted/20 transition-colors">
-              <SelectValue placeholder="All statuses" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              {eventStatusOptions.map((eventStatus) => (
-                <SelectItem
-                  key={eventStatus}
-                  value={eventStatus}
-                  className="capitalize"
-                >
-                  {eventStatus}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <EventsFilters
+        table={table}
+        selectedType={selectedType}
+        selectedStatus={selectedStatus}
+        eventTypeOptions={eventTypeOptions}
+        eventStatusOptions={eventStatusOptions}
+      />
 
-      {/* Table */}
       <div className="rounded-lg border border-border/50 overflow-hidden bg-card/30">
         <Table>
           <TableHeader>
@@ -270,7 +220,6 @@ export const EventsTable = ({ data }: EventsTableProps) => {
         </Table>
       </div>
 
-      {/* Pagination */}
       <div className="mt-6">
         <Pagination
           pageIndex={pageIndex}
